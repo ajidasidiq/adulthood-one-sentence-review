@@ -17,5 +17,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const ENTRY =
   "One star: adulthood promised freedom but delivered bills, laundry, and a Sunday-night dread I can't cancel, refund, or return.";
 
+// Self-validation: the competition caps the review at 25 words and one
+// sentence. Fail loudly instead of writing a non-conforming entry.
+const words = ENTRY.trim().split(/\s+/).length;
+if (words > 25) throw new Error(`entry is ${words} words, over the 25-word cap`);
+if (!/^[A-Z].*\.$/.test(ENTRY)) throw new Error("entry must be one sentence ending in a period");
+if (ENTRY.includes("\n")) throw new Error("entry must be a single line");
+if (ENTRY.length !== 126) throw new Error(`entry length changed: ${ENTRY.length} chars, expected 126`);
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
